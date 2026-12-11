@@ -1,0 +1,6 @@
+services:
+  - type: web
+    name: student-application-form
+    runtime: docker
+    dockerfilePath: ./Dockerfile
+    healthCheckPath: /

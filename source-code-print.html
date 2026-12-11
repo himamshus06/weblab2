@@ -1,0 +1,801 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Printable source code</title>
+<style>
+@page{size:A4 landscape;margin:0.18in}*{box-sizing:border-box}html,body{margin:0;padding:0;color:#000;background:#fff;font:6.3pt/1.04 "DejaVu Sans Mono",Consolas,monospace}section{margin:0;padding:0}h2{font:700 7pt/1.05 Arial,sans-serif;margin:2pt 0 1pt;break-after:avoid}pre{margin:0;padding:0;white-space:pre-wrap;overflow-wrap:anywhere;tab-size:2}section+section h2{margin-top:3pt}@media screen{body{max-width:11.3in;margin:16px auto;padding:10px}section{border-bottom:1px solid #bbb}}
+</style>
+</head>
+<body>
+<section><h2>index.php</h2><pre>&lt;?php
+declare(strict_types=1);
+$programs = [
+    &#x27;computer-science&#x27; =&gt; &#x27;Computer science&#x27;,
+    &#x27;business&#x27; =&gt; &#x27;Business&#x27;,
+    &#x27;design&#x27; =&gt; &#x27;Design&#x27;,
+    &#x27;engineering&#x27; =&gt; &#x27;Engineering&#x27;,
+    &#x27;other&#x27; =&gt; &#x27;Other&#x27;,
+];
+$studyModes = [
+    &#x27;on-campus&#x27; =&gt; &#x27;On campus&#x27;,
+    &#x27;online&#x27; =&gt; &#x27;Online&#x27;,
+    &#x27;hybrid&#x27; =&gt; &#x27;Hybrid&#x27;,
+];
+$educationLevels = [
+    &#x27;secondary&#x27; =&gt; &#x27;Secondary school&#x27;,
+    &#x27;undergraduate&#x27; =&gt; &#x27;Undergraduate&#x27;,
+    &#x27;graduate&#x27; =&gt; &#x27;Graduate&#x27;,
+    &#x27;other&#x27; =&gt; &#x27;Other&#x27;,
+];
+$values = [
+    &#x27;full_name&#x27; =&gt; &#x27;&#x27;,
+    &#x27;email&#x27; =&gt; &#x27;&#x27;,
+    &#x27;phone&#x27; =&gt; &#x27;&#x27;,
+    &#x27;program&#x27; =&gt; &#x27;&#x27;,
+    &#x27;study_mode&#x27; =&gt; &#x27;&#x27;,
+    &#x27;education_level&#x27; =&gt; &#x27;&#x27;,
+    &#x27;statement&#x27; =&gt; &#x27;&#x27;,
+];
+$errors = [];
+$submitted = false;
+function escape(string $value): string
+{
+    return htmlspecialchars($value, ENT_QUOTES | ENT_SUBSTITUTE, &#x27;UTF-8&#x27;);
+}
+function postedString(string $key): string
+{
+    $value = $_POST[$key] ?? &#x27;&#x27;;
+    return is_string($value) ? trim($value) : &#x27;&#x27;;
+}
+function utf8Length(string $value): ?int
+{
+    $length = preg_match_all(&#x27;/./us&#x27;, $value);
+    return $length === false ? null : $length;
+}
+if ($_SERVER[&#x27;REQUEST_METHOD&#x27;] === &#x27;POST&#x27;) {
+    foreach ($values as $key =&gt; $_) {
+        $values[$key] = postedString($key);
+    }
+    $fullNameLength = utf8Length($values[&#x27;full_name&#x27;]);
+    if ($values[&#x27;full_name&#x27;] === &#x27;&#x27; || $fullNameLength === null || $fullNameLength &gt; 100) {
+        $errors[&#x27;full_name&#x27;] = &#x27;Enter your name (up to 100 characters).&#x27;;
+    }
+    if (!filter_var($values[&#x27;email&#x27;], FILTER_VALIDATE_EMAIL) || strlen($values[&#x27;email&#x27;]) &gt; 254) {
+        $errors[&#x27;email&#x27;] = &#x27;Enter a valid email address.&#x27;;
+    }
+    if ($values[&#x27;phone&#x27;] !== &#x27;&#x27; &amp;&amp; !preg_match(&#x27;/^[+0-9().\-\s]{7,30}$/&#x27;, $values[&#x27;phone&#x27;])) {
+        $errors[&#x27;phone&#x27;] = &#x27;Enter a valid phone number or leave this field blank.&#x27;;
+    }
+    if (!array_key_exists($values[&#x27;program&#x27;], $programs)) {
+        $errors[&#x27;program&#x27;] = &#x27;Choose a program from the list.&#x27;;
+    }
+    if (!array_key_exists($values[&#x27;study_mode&#x27;], $studyModes)) {
+        $errors[&#x27;study_mode&#x27;] = &#x27;Choose a study mode from the list.&#x27;;
+    }
+    if (!array_key_exists($values[&#x27;education_level&#x27;], $educationLevels)) {
+        $errors[&#x27;education_level&#x27;] = &#x27;Choose your current education level.&#x27;;
+    }
+    $statementLength = utf8Length($values[&#x27;statement&#x27;]);
+    if ($statementLength === null || $statementLength &lt; 20 || $statementLength &gt; 800) {
+        $errors[&#x27;statement&#x27;] = &#x27;Write between 20 and 800 characters about your goals.&#x27;;
+    }
+    if (!isset($_POST[&#x27;privacy_acknowledged&#x27;]) || $_POST[&#x27;privacy_acknowledged&#x27;] !== &#x27;yes&#x27;) {
+        $errors[&#x27;privacy_acknowledged&#x27;] = &#x27;Please confirm before submitting.&#x27;;
+    }
+    $submitted = $errors === [];
+    if (!$submitted) {
+        http_response_code(422);
+    }
+}
+$isPost = $_SERVER[&#x27;REQUEST_METHOD&#x27;] === &#x27;POST&#x27;;
+$fieldValue = static fn (string $key): string =&gt; escape($values[$key]);
+$fieldError = static fn (string $key): string =&gt; isset($errors[$key]) ? escape($errors[$key]) : &#x27;&#x27;;
+$selected = static fn (string $key, string $option): string =&gt; $values[$key] === $option ? &#x27; selected&#x27; : &#x27;&#x27;;
+?&gt;
+&lt;!doctype html&gt;
+&lt;html lang=&quot;en&quot;&gt;
+&lt;head&gt;
+    &lt;meta charset=&quot;utf-8&quot;&gt;
+    &lt;meta name=&quot;viewport&quot; content=&quot;width=device-width, initial-scale=1&quot;&gt;
+    &lt;meta name=&quot;description&quot; content=&quot;Complete a student application and review a formatted copy before you finish.&quot;&gt;
+    &lt;title&gt;Student application&lt;/title&gt;
+    &lt;link rel=&quot;preconnect&quot; href=&quot;https://fonts.googleapis.com&quot;&gt;
+    &lt;link rel=&quot;preconnect&quot; href=&quot;https://fonts.gstatic.com&quot; crossorigin&gt;
+    &lt;link href=&quot;https://fonts.googleapis.com/css2?family=Archivo:wght@400;500;600;700&amp;family=Oswald:wght@400;500;600;700&amp;display=swap&quot; rel=&quot;stylesheet&quot;&gt;
+    &lt;link rel=&quot;stylesheet&quot; href=&quot;styles.css&quot;&gt;
+    &lt;script src=&quot;https://code.jquery.com/jquery-3.7.1.min.js&quot; defer&gt;&lt;/script&gt;
+    &lt;script src=&quot;app.js&quot; defer&gt;&lt;/script&gt;
+&lt;/head&gt;
+&lt;body&gt;
+    &lt;header class=&quot;site-header&quot;&gt;
+        &lt;div class=&quot;container header-inner&quot;&gt;
+            &lt;a class=&quot;wordmark&quot; href=&quot;./&quot; aria-label=&quot;Student application home&quot;&gt;Student application&lt;/a&gt;
+            &lt;span class=&quot;header-note&quot;&gt;Application demo / New applicant&lt;/span&gt;
+        &lt;/div&gt;
+    &lt;/header&gt;
+    &lt;main&gt;
+        &lt;section class=&quot;hero container&quot; aria-labelledby=&quot;page-title&quot;&gt;
+            &lt;div class=&quot;hero-copy&quot;&gt;
+                &lt;p class=&quot;hero-kicker&quot;&gt;Your next chapter&lt;/p&gt;
+                &lt;h1 id=&quot;page-title&quot;&gt;Make your next move count&lt;/h1&gt;
+                &lt;p class=&quot;lead&quot;&gt;Tell us where you want your learning to go, then review your application.&lt;/p&gt;
+                &lt;?php if (!$submitted): ?&gt;
+                    &lt;a class=&quot;button button-primary&quot; href=&quot;#application-form&quot;&gt;Start your application&lt;/a&gt;
+                &lt;?php endif; ?&gt;
+            &lt;/div&gt;
+            &lt;aside class=&quot;hero-aside&quot; aria-label=&quot;Application information&quot;&gt;
+                &lt;span class=&quot;aside-rule&quot; aria-hidden=&quot;true&quot;&gt;&lt;/span&gt;
+                &lt;p class=&quot;aside-title&quot;&gt;A clear place to begin.&lt;/p&gt;
+                &lt;p&gt;This demonstration creates a preview only; it does not forward or store your details.&lt;/p&gt;
+            &lt;/aside&gt;
+        &lt;/section&gt;
+        &lt;?php if ($submitted): ?&gt;
+            &lt;section class=&quot;confirmation container&quot; aria-labelledby=&quot;confirmation-title&quot; aria-live=&quot;polite&quot;&gt;
+                &lt;div class=&quot;confirmation-heading&quot;&gt;
+                    &lt;p class=&quot;section-label&quot;&gt;Application preview&lt;/p&gt;
+                    &lt;h2 id=&quot;confirmation-title&quot;&gt;Your details, in one place&lt;/h2&gt;
+                    &lt;p class=&quot;confirmation-intro&quot;&gt;Review the information below. It is not sent to an admissions office or saved.&lt;/p&gt;
+                &lt;/div&gt;
+                &lt;dl class=&quot;application-record&quot;&gt;
+                    &lt;div class=&quot;record-row&quot;&gt;
+                        &lt;dt&gt;Applicant&lt;/dt&gt;
+                        &lt;dd&gt;&lt;?= $fieldValue(&#x27;full_name&#x27;) ?&gt;&lt;/dd&gt;
+                    &lt;/div&gt;
+                    &lt;div class=&quot;record-row&quot;&gt;
+                        &lt;dt&gt;Email address&lt;/dt&gt;
+                        &lt;dd&gt;&lt;?= $fieldValue(&#x27;email&#x27;) ?&gt;&lt;/dd&gt;
+                    &lt;/div&gt;
+                    &lt;?php if ($values[&#x27;phone&#x27;] !== &#x27;&#x27;): ?&gt;
+                        &lt;div class=&quot;record-row&quot;&gt;
+                            &lt;dt&gt;Phone&lt;/dt&gt;
+                            &lt;dd&gt;&lt;?= $fieldValue(&#x27;phone&#x27;) ?&gt;&lt;/dd&gt;
+                        &lt;/div&gt;
+                    &lt;?php endif; ?&gt;
+                    &lt;div class=&quot;record-row&quot;&gt;
+                        &lt;dt&gt;Program&lt;/dt&gt;
+                        &lt;dd&gt;&lt;?= escape($programs[$values[&#x27;program&#x27;]]) ?&gt;&lt;/dd&gt;
+                    &lt;/div&gt;
+                    &lt;div class=&quot;record-row&quot;&gt;
+                        &lt;dt&gt;Study mode&lt;/dt&gt;
+                        &lt;dd&gt;&lt;?= escape($studyModes[$values[&#x27;study_mode&#x27;]]) ?&gt;&lt;/dd&gt;
+                    &lt;/div&gt;
+                    &lt;div class=&quot;record-row&quot;&gt;
+                        &lt;dt&gt;Current education&lt;/dt&gt;
+                        &lt;dd&gt;&lt;?= escape($educationLevels[$values[&#x27;education_level&#x27;]]) ?&gt;&lt;/dd&gt;
+                    &lt;/div&gt;
+                    &lt;div class=&quot;record-row record-row-statement&quot;&gt;
+                        &lt;dt&gt;What you hope to learn&lt;/dt&gt;
+                        &lt;dd&gt;&lt;?= nl2br($fieldValue(&#x27;statement&#x27;)) ?&gt;&lt;/dd&gt;
+                    &lt;/div&gt;
+                &lt;/dl&gt;
+                &lt;div class=&quot;confirmation-actions&quot;&gt;
+                    &lt;button class=&quot;button button-primary&quot; type=&quot;button&quot; id=&quot;print-application&quot;&gt;Print application&lt;/button&gt;
+                    &lt;a class=&quot;text-link&quot; href=&quot;./&quot;&gt;Start a new application&lt;/a&gt;
+                &lt;/div&gt;
+            &lt;/section&gt;
+        &lt;?php else: ?&gt;
+            &lt;section class=&quot;application-section&quot; id=&quot;application-form&quot; aria-labelledby=&quot;form-title&quot;&gt;
+                &lt;div class=&quot;container application-layout&quot;&gt;
+                    &lt;div class=&quot;section-intro&quot;&gt;
+                        &lt;p class=&quot;section-label&quot;&gt;Student application&lt;/p&gt;
+                        &lt;h2 id=&quot;form-title&quot;&gt;A few details to get started&lt;/h2&gt;
+                        &lt;p&gt;An asterisk marks required fields. Your statement can be up to 800 characters.&lt;/p&gt;
+                    &lt;/div&gt;
+                    &lt;?php if ($isPost &amp;&amp; $errors !== []): ?&gt;
+                        &lt;div class=&quot;error-summary&quot; role=&quot;alert&quot; tabindex=&quot;-1&quot;&gt;
+                            &lt;strong&gt;Check your application&lt;/strong&gt;
+                            &lt;p&gt;Please correct the highlighted fields and submit again.&lt;/p&gt;
+                        &lt;/div&gt;
+                    &lt;?php endif; ?&gt;
+                    &lt;form class=&quot;application-form&quot; method=&quot;post&quot; action=&quot;./&quot; novalidate&gt;
+                        &lt;fieldset class=&quot;form-group&quot;&gt;
+                            &lt;legend&gt;Your details&lt;/legend&gt;
+                            &lt;div class=&quot;field-grid&quot;&gt;
+                                &lt;div class=&quot;field&quot;&gt;
+                                    &lt;label for=&quot;full-name&quot;&gt;Full name &lt;span aria-hidden=&quot;true&quot;&gt;*&lt;/span&gt;&lt;/label&gt;
+                                    &lt;input id=&quot;full-name&quot; name=&quot;full_name&quot; type=&quot;text&quot; autocomplete=&quot;name&quot; maxlength=&quot;100&quot; required value=&quot;&lt;?= $fieldValue(&#x27;full_name&#x27;) ?&gt;&quot; aria-invalid=&quot;&lt;?= isset($errors[&#x27;full_name&#x27;]) ? &#x27;true&#x27; : &#x27;false&#x27; ?&gt;&quot; aria-describedby=&quot;full-name-hint full-name-error&quot;&gt;
+                                    &lt;span class=&quot;field-hint&quot; id=&quot;full-name-hint&quot;&gt;Enter your name as you would like it shown.&lt;/span&gt;
+                                    &lt;span class=&quot;field-error&quot; id=&quot;full-name-error&quot;&gt;&lt;?= $fieldError(&#x27;full_name&#x27;) ?&gt;&lt;/span&gt;
+                                &lt;/div&gt;
+                                &lt;div class=&quot;field&quot;&gt;
+                                    &lt;label for=&quot;email&quot;&gt;Email address &lt;span aria-hidden=&quot;true&quot;&gt;*&lt;/span&gt;&lt;/label&gt;
+                                    &lt;input id=&quot;email&quot; name=&quot;email&quot; type=&quot;email&quot; autocomplete=&quot;email&quot; maxlength=&quot;254&quot; required value=&quot;&lt;?= $fieldValue(&#x27;email&#x27;) ?&gt;&quot; aria-invalid=&quot;&lt;?= isset($errors[&#x27;email&#x27;]) ? &#x27;true&#x27; : &#x27;false&#x27; ?&gt;&quot; aria-describedby=&quot;email-error&quot;&gt;
+                                    &lt;span class=&quot;field-error&quot; id=&quot;email-error&quot;&gt;&lt;?= $fieldError(&#x27;email&#x27;) ?&gt;&lt;/span&gt;
+                                &lt;/div&gt;
+                                &lt;div class=&quot;field&quot;&gt;
+                                    &lt;label for=&quot;phone&quot;&gt;Phone number &lt;span class=&quot;optional&quot;&gt;(optional)&lt;/span&gt;&lt;/label&gt;
+                                    &lt;input id=&quot;phone&quot; name=&quot;phone&quot; type=&quot;tel&quot; autocomplete=&quot;tel&quot; maxlength=&quot;30&quot; value=&quot;&lt;?= $fieldValue(&#x27;phone&#x27;) ?&gt;&quot; aria-invalid=&quot;&lt;?= isset($errors[&#x27;phone&#x27;]) ? &#x27;true&#x27; : &#x27;false&#x27; ?&gt;&quot; aria-describedby=&quot;phone-error&quot;&gt;
+                                    &lt;span class=&quot;field-error&quot; id=&quot;phone-error&quot;&gt;&lt;?= $fieldError(&#x27;phone&#x27;) ?&gt;&lt;/span&gt;
+                                &lt;/div&gt;
+                            &lt;/div&gt;
+                        &lt;/fieldset&gt;
+                        &lt;fieldset class=&quot;form-group&quot;&gt;
+                            &lt;legend&gt;Your study plan&lt;/legend&gt;
+                            &lt;div class=&quot;field-grid&quot;&gt;
+                                &lt;div class=&quot;field&quot;&gt;
+                                    &lt;label for=&quot;program&quot;&gt;Program of interest &lt;span aria-hidden=&quot;true&quot;&gt;*&lt;/span&gt;&lt;/label&gt;
+                                    &lt;select id=&quot;program&quot; name=&quot;program&quot; required aria-invalid=&quot;&lt;?= isset($errors[&#x27;program&#x27;]) ? &#x27;true&#x27; : &#x27;false&#x27; ?&gt;&quot; aria-describedby=&quot;program-error&quot;&gt;
+                                        &lt;option value=&quot;&quot;&gt;Choose a program&lt;/option&gt;
+                                        &lt;?php foreach ($programs as $value =&gt; $label): ?&gt;
+                                            &lt;option value=&quot;&lt;?= escape($value) ?&gt;&quot;&lt;?= $selected(&#x27;program&#x27;, $value) ?&gt;&gt;&lt;?= escape($label) ?&gt;&lt;/option&gt;
+                                        &lt;?php endforeach; ?&gt;
+                                    &lt;/select&gt;
+                                    &lt;span class=&quot;field-error&quot; id=&quot;program-error&quot;&gt;&lt;?= $fieldError(&#x27;program&#x27;) ?&gt;&lt;/span&gt;
+                                &lt;/div&gt;
+                                &lt;div class=&quot;field&quot;&gt;
+                                    &lt;label for=&quot;study-mode&quot;&gt;Preferred study mode &lt;span aria-hidden=&quot;true&quot;&gt;*&lt;/span&gt;&lt;/label&gt;
+                                    &lt;select id=&quot;study-mode&quot; name=&quot;study_mode&quot; required aria-invalid=&quot;&lt;?= isset($errors[&#x27;study_mode&#x27;]) ? &#x27;true&#x27; : &#x27;false&#x27; ?&gt;&quot; aria-describedby=&quot;study-mode-error&quot;&gt;
+                                        &lt;option value=&quot;&quot;&gt;Choose a study mode&lt;/option&gt;
+                                        &lt;?php foreach ($studyModes as $value =&gt; $label): ?&gt;
+                                            &lt;option value=&quot;&lt;?= escape($value) ?&gt;&quot;&lt;?= $selected(&#x27;study_mode&#x27;, $value) ?&gt;&gt;&lt;?= escape($label) ?&gt;&lt;/option&gt;
+                                        &lt;?php endforeach; ?&gt;
+                                    &lt;/select&gt;
+                                    &lt;span class=&quot;field-error&quot; id=&quot;study-mode-error&quot;&gt;&lt;?= $fieldError(&#x27;study_mode&#x27;) ?&gt;&lt;/span&gt;
+                                &lt;/div&gt;
+                                &lt;div class=&quot;field field-wide&quot;&gt;
+                                    &lt;label for=&quot;education-level&quot;&gt;Current education level &lt;span aria-hidden=&quot;true&quot;&gt;*&lt;/span&gt;&lt;/label&gt;
+                                    &lt;select id=&quot;education-level&quot; name=&quot;education_level&quot; required aria-invalid=&quot;&lt;?= isset($errors[&#x27;education_level&#x27;]) ? &#x27;true&#x27; : &#x27;false&#x27; ?&gt;&quot; aria-describedby=&quot;education-level-error&quot;&gt;
+                                        &lt;option value=&quot;&quot;&gt;Choose your current level&lt;/option&gt;
+                                        &lt;?php foreach ($educationLevels as $value =&gt; $label): ?&gt;
+                                            &lt;option value=&quot;&lt;?= escape($value) ?&gt;&quot;&lt;?= $selected(&#x27;education_level&#x27;, $value) ?&gt;&gt;&lt;?= escape($label) ?&gt;&lt;/option&gt;
+                                        &lt;?php endforeach; ?&gt;
+                                    &lt;/select&gt;
+                                    &lt;span class=&quot;field-error&quot; id=&quot;education-level-error&quot;&gt;&lt;?= $fieldError(&#x27;education_level&#x27;) ?&gt;&lt;/span&gt;
+                                &lt;/div&gt;
+                            &lt;/div&gt;
+                        &lt;/fieldset&gt;
+                        &lt;fieldset class=&quot;form-group&quot;&gt;
+                            &lt;legend&gt;Your goals&lt;/legend&gt;
+                            &lt;div class=&quot;field&quot;&gt;
+                                &lt;label for=&quot;statement&quot;&gt;What would you like to learn? &lt;span aria-hidden=&quot;true&quot;&gt;*&lt;/span&gt;&lt;/label&gt;
+                                &lt;textarea id=&quot;statement&quot; name=&quot;statement&quot; rows=&quot;5&quot; minlength=&quot;20&quot; maxlength=&quot;800&quot; required aria-invalid=&quot;&lt;?= isset($errors[&#x27;statement&#x27;]) ? &#x27;true&#x27; : &#x27;false&#x27; ?&gt;&quot; aria-describedby=&quot;statement-hint statement-count statement-error&quot;&gt;&lt;?= $fieldValue(&#x27;statement&#x27;) ?&gt;&lt;/textarea&gt;
+                                &lt;div class=&quot;textarea-meta&quot;&gt;
+                                    &lt;span class=&quot;field-hint&quot; id=&quot;statement-hint&quot;&gt;Share a little about your interests and goals.&lt;/span&gt;
+                                    &lt;span class=&quot;field-hint&quot; id=&quot;statement-count&quot; aria-live=&quot;polite&quot;&gt;&lt;?= strlen($values[&#x27;statement&#x27;]) ?&gt; / 800&lt;/span&gt;
+                                &lt;/div&gt;
+                                &lt;span class=&quot;field-error&quot; id=&quot;statement-error&quot;&gt;&lt;?= $fieldError(&#x27;statement&#x27;) ?&gt;&lt;/span&gt;
+                            &lt;/div&gt;
+                        &lt;/fieldset&gt;
+                        &lt;div class=&quot;privacy-check&quot;&gt;
+                            &lt;input id=&quot;privacy-acknowledged&quot; name=&quot;privacy_acknowledged&quot; type=&quot;checkbox&quot; value=&quot;yes&quot; required &lt;?= isset($_POST[&#x27;privacy_acknowledged&#x27;]) &amp;&amp; $_POST[&#x27;privacy_acknowledged&#x27;] === &#x27;yes&#x27; ? &#x27;checked&#x27; : &#x27;&#x27; ?&gt; aria-invalid=&quot;&lt;?= isset($errors[&#x27;privacy_acknowledged&#x27;]) ? &#x27;true&#x27; : &#x27;false&#x27; ?&gt;&quot; aria-describedby=&quot;privacy-error&quot;&gt;
+                            &lt;label for=&quot;privacy-acknowledged&quot;&gt;I understand this demo does not forward my application or store my answers.&lt;/label&gt;
+                        &lt;/div&gt;
+                        &lt;span class=&quot;field-error privacy-error&quot; id=&quot;privacy-error&quot;&gt;&lt;?= $fieldError(&#x27;privacy_acknowledged&#x27;) ?&gt;&lt;/span&gt;
+                        &lt;div class=&quot;form-footer&quot;&gt;
+                            &lt;p&gt;Check your details before creating a preview you can print.&lt;/p&gt;
+                            &lt;button class=&quot;button button-primary&quot; type=&quot;submit&quot;&gt;Review my application&lt;/button&gt;
+                        &lt;/div&gt;
+                    &lt;/form&gt;
+                &lt;/div&gt;
+            &lt;/section&gt;
+        &lt;?php endif; ?&gt;
+    &lt;/main&gt;
+    &lt;footer class=&quot;site-footer&quot;&gt;
+        &lt;div class=&quot;container footer-inner&quot;&gt;
+            &lt;span&gt;Student application&lt;/span&gt;
+            &lt;span&gt;Registration form demonstration&lt;/span&gt;
+        &lt;/div&gt;
+    &lt;/footer&gt;
+&lt;/body&gt;
+&lt;/html&gt;</pre></section>
+<section><h2>app.js</h2><pre>$(function () {
+    const $statement = $(&#x27;#statement&#x27;);
+    const $count = $(&#x27;#statement-count&#x27;);
+    const $form = $(&#x27;.application-form&#x27;);
+    function updateStatementCount() {
+        $count.text(`${Array.from($statement.val()).length} / 800`);
+    }
+    updateStatementCount();
+    $statement.on(&#x27;input&#x27;, updateStatementCount);
+    $form.on(&#x27;submit&#x27;, function (event) {
+        const form = this;
+        if (!form.checkValidity()) {
+            event.preventDefault();
+            form.reportValidity();
+            $(form).find(&#x27;:invalid&#x27;).first().trigger(&#x27;focus&#x27;);
+            return;
+        }
+        $(form).addClass(&#x27;is-submitting&#x27;);
+        $(form).find(&#x27;button[type=&quot;submit&quot;]&#x27;).prop(&#x27;disabled&#x27;, true).text(&#x27;Preparing your application…&#x27;);
+    });
+    $(&#x27;#print-application&#x27;).on(&#x27;click&#x27;, function () {
+        window.print();
+    });
+    $(&#x27;.error-summary&#x27;).trigger(&#x27;focus&#x27;);
+});</pre></section>
+<section><h2>styles.css</h2><pre>/* Hallmark · shape: form-led application · genre: editorial · theme: Formwork (deal 2/3, cast) · job: sign up · draw: ea9c38 (Bento Grid declined; application flow needs a form and record)
+ * hero: restrained split · nav: wordmark with application context · footer: quiet two-part close · imagery: none · signature: submitted details become a print-ready application record · formwork: cast */
+/* Hallmark · pre-emit critique: P4 H4 E4 S3 R4 V3 · weakest: S, no real institution or admissions rules supplied; kept choices generic and disclosed preview-only behavior */
+@import url(&quot;./tokens.css&quot;);
+@import url(&quot;./base.css&quot;);
+:root {
+    --color-action-hover: oklch(72% 0.18 38);
+    --color-error-ink: oklch(40% 0.17 27);
+    --space-form: 28px;
+}
+.site-header {
+    border-bottom: 1px solid var(--color-ink);
+    background: var(--color-paper);
+}
+.header-inner,
+.footer-inner {
+    min-height: 76px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--space-lg);
+}
+.wordmark {
+    font-family: var(--font-display);
+    font-size: var(--text-title);
+    font-weight: 600;
+    white-space: nowrap;
+    text-decoration: none;
+}
+.header-note,
+.footer-inner,
+.hero-aside,
+.field-hint,
+.optional,
+.section-label {
+    color: var(--color-ink-2);
+}
+.header-note,
+.footer-inner {
+    font-size: var(--text-sm);
+}
+.hero {
+    min-height: 560px;
+    display: grid;
+    grid-template-columns: minmax(0, 1.4fr) minmax(220px, 0.6fr);
+    align-items: center;
+    gap: var(--space-2xl);
+    padding-block: 88px;
+}
+.hero-copy {
+    max-width: 760px;
+}
+.hero-kicker,
+.section-label {
+    margin-bottom: var(--space-md);
+    font-size: var(--text-sm);
+}
+.hero h1 {
+    max-width: 10ch;
+    margin-bottom: var(--space-lg);
+    text-transform: uppercase;
+}
+.hero .lead {
+    max-width: 47ch;
+    margin-bottom: var(--space-xl);
+    color: var(--color-ink-2);
+}
+.hero-aside {
+    max-width: 290px;
+    align-self: end;
+    padding-bottom: var(--space-sm);
+    font-size: var(--text-sm);
+}
+.aside-rule {
+    display: block;
+    width: 52px;
+    height: var(--rule-bar);
+    margin-bottom: var(--space-md);
+    background: var(--color-accent);
+}
+.aside-title {
+    margin-bottom: var(--space-xs);
+    color: var(--color-ink);
+    font-family: var(--font-display);
+    font-size: var(--text-xl);
+    font-weight: 600;
+    line-height: 1.2;
+}
+.button {
+    display: inline-flex;
+    min-height: 52px;
+    align-items: center;
+    justify-content: center;
+    padding: 0 var(--space-lg);
+    border: 2px solid var(--color-ink);
+    border-radius: var(--radius-pill);
+    box-shadow: 4px 4px 0 var(--color-ink);
+    color: var(--color-ink);
+    font-family: var(--font-display);
+    font-size: var(--text-md);
+    font-weight: 700;
+    text-align: center;
+    text-decoration: none;
+    text-transform: uppercase;
+    cursor: pointer;
+    transition: background-color var(--dur-short) var(--ease-out), box-shadow var(--dur-short) var(--ease-out), transform var(--dur-short) var(--ease-out);
+}
+.button-primary {
+    background: var(--color-accent);
+    color: var(--color-accent-ink);
+}
+.button:hover {
+    transform: translate(-2px, -2px);
+    box-shadow: 6px 6px 0 var(--color-ink);
+}
+.button-primary:hover {
+    background: var(--color-action-hover);
+}
+.button:active {
+    transform: translate(2px, 2px);
+    box-shadow: 2px 2px 0 var(--color-ink);
+}
+.button:disabled {
+    background: var(--color-paper-3);
+    box-shadow: none;
+    cursor: not-allowed;
+    opacity: 0.68;
+    transform: none;
+}
+.text-link:hover {
+    color: var(--color-accent-deep);
+    text-decoration-thickness: 2px;
+}
+.text-link:active {
+    color: var(--color-ink);
+}
+.button:focus-visible,
+.text-link:focus-visible,
+.wordmark:focus-visible {
+    outline: 3px solid var(--color-focus);
+    outline-offset: 4px;
+}
+.application-section {
+    padding-block: 80px 104px;
+    background: var(--color-paper-2);
+    border-top: 1px solid var(--color-ink);
+}
+.application-layout {
+    max-width: 1040px;
+}
+.section-intro {
+    max-width: 710px;
+    margin-bottom: var(--space-xl);
+}
+.section-label {
+    margin-bottom: var(--space-sm);
+}
+.section-intro h2,
+.confirmation h2 {
+    margin-bottom: var(--space-md);
+    text-transform: uppercase;
+}
+.section-intro &gt; p:last-child,
+.confirmation-intro {
+    color: var(--color-ink-2);
+}
+.application-form {
+    padding: var(--space-xl);
+    border: 1px solid var(--color-ink);
+    background: var(--color-plate-ink);
+    box-shadow: 7px 7px 0 var(--color-ink);
+}
+.form-group {
+    min-width: 0;
+    margin: 0;
+    padding: 0 0 var(--space-xl);
+    border: 0;
+}
+.form-group + .form-group {
+    padding-top: var(--space-lg);
+    border-top: 1px solid var(--color-rule);
+}
+.form-group legend {
+    width: 100%;
+    margin-bottom: var(--space-lg);
+    padding: 0;
+    font-family: var(--font-display);
+    font-size: var(--text-xl);
+    font-weight: 600;
+}
+.field-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: var(--space-form) var(--space-lg);
+}
+.field {
+    min-width: 0;
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-xs);
+}
+.field-wide {
+    grid-column: 1 / -1;
+}
+.field label,
+.privacy-check label {
+    font-size: var(--text-md);
+    font-weight: 600;
+}
+.optional {
+    font-size: var(--text-sm);
+    font-weight: 400;
+}
+.field input,
+.field select,
+.field textarea {
+    width: 100%;
+    min-height: 52px;
+    padding: var(--space-sm) var(--space-md);
+    border: 1px solid var(--color-muted);
+    border-radius: 0;
+    background: var(--color-plate-ink);
+    color: var(--color-ink);
+}
+.field textarea {
+    min-height: 142px;
+    resize: vertical;
+}
+.field input:hover,
+.field select:hover,
+.field textarea:hover {
+    border-color: var(--color-ink);
+}
+.field input:focus-visible,
+.field select:focus-visible,
+.field textarea:focus-visible,
+.privacy-check input:focus-visible {
+    outline: 3px solid var(--color-focus);
+    outline-offset: 2px;
+}
+.field [aria-invalid=&quot;true&quot;],
+.privacy-check input[aria-invalid=&quot;true&quot;] {
+    border-color: var(--color-error-ink);
+}
+.field-hint,
+.field-error {
+    font-size: var(--text-sm);
+}
+.field-error {
+    min-height: 0;
+    color: var(--color-error-ink);
+}
+.field-error:empty {
+    display: none;
+}
+.textarea-meta {
+    display: flex;
+    justify-content: space-between;
+    gap: var(--space-md);
+}
+.privacy-check {
+    display: flex;
+    align-items: flex-start;
+    gap: var(--space-sm);
+}
+.privacy-check input {
+    width: 20px;
+    height: 20px;
+    flex: 0 0 auto;
+    margin: var(--space-2xs) 0 0;
+    accent-color: var(--color-accent-deep);
+}
+.privacy-check label {
+    max-width: 68ch;
+    font-weight: 400;
+}
+.privacy-error {
+    display: block;
+    margin: var(--space-xs) 0 0 var(--space-lg);
+}
+.form-footer {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--space-lg);
+    margin-top: var(--space-xl);
+    padding-top: var(--space-lg);
+    border-top: 1px solid var(--color-rule);
+}
+.form-footer p {
+    max-width: 50ch;
+    color: var(--color-ink-2);
+    font-size: var(--text-sm);
+}
+.error-summary {
+    margin-bottom: var(--space-lg);
+    padding: var(--space-md) var(--space-lg);
+    border-left: var(--rule-bar) solid var(--color-error-ink);
+    background: var(--color-plate-ink);
+}
+.error-summary p {
+    margin-top: var(--space-2xs);
+}
+.confirmation {
+    max-width: 960px;
+    padding-block: 80px 104px;
+}
+.confirmation-heading {
+    max-width: 700px;
+    margin-bottom: var(--space-xl);
+}
+.application-record {
+    margin: 0;
+    border-top: var(--rule-bar) solid var(--color-ink);
+}
+.record-row {
+    display: grid;
+    grid-template-columns: minmax(170px, 0.35fr) minmax(0, 1fr);
+    gap: var(--space-lg);
+    padding: var(--space-md) var(--space-sm);
+    border-bottom: 1px solid var(--color-rule);
+}
+.record-row dt {
+    color: var(--color-ink-2);
+}
+.record-row dd {
+    margin: 0;
+    overflow-wrap: anywhere;
+    white-space: pre-wrap;
+}
+.record-row-statement dd {
+    max-width: 70ch;
+    line-height: 1.7;
+}
+.confirmation-actions {
+    display: flex;
+    align-items: center;
+    gap: var(--space-xl);
+    margin-top: var(--space-xl);
+}
+.text-link {
+    text-underline-offset: 4px;
+    text-decoration-thickness: 1px;
+}
+.field input:disabled,
+.field select:disabled,
+.field textarea:disabled {
+    background: var(--color-paper-2);
+    cursor: not-allowed;
+}
+.site-footer {
+    border-top: 1px solid var(--color-ink);
+}
+.footer-inner {
+    min-height: 84px;
+}
+@media (max-width: 760px) {
+    .hero {
+        min-height: auto;
+        grid-template-columns: minmax(0, 1fr);
+        gap: var(--space-2xl);
+        padding-block: 76px;
+    }
+    .hero-aside {
+        max-width: 430px;
+    }
+}
+@media (max-width: 560px) {
+    .header-inner,
+    .footer-inner {
+        min-height: 68px;
+    }
+    .header-note,
+    .footer-inner span:last-child {
+        text-align: right;
+    }
+    .hero {
+        padding-block: var(--space-2xl);
+    }
+    .application-form {
+        padding: var(--space-lg);
+    }
+    .field-grid {
+        grid-template-columns: minmax(0, 1fr);
+    }
+    .field-wide {
+        grid-column: auto;
+    }
+    .form-footer,
+    .confirmation-actions {
+        align-items: stretch;
+        flex-direction: column;
+    }
+    .confirmation-actions {
+        gap: var(--space-lg);
+    }
+    .record-row {
+        grid-template-columns: minmax(0, 1fr);
+        gap: var(--space-2xs);
+    }
+}
+@media print {
+    html,
+    body {
+        background: transparent;
+        color: var(--color-ink);
+    }
+    .site-header,
+    .hero,
+    .site-footer,
+    .confirmation-actions {
+        display: none;
+    }
+    .confirmation {
+        max-width: none;
+        padding: 0;
+    }
+    .application-record {
+        border-top-color: var(--color-ink);
+    }
+    .record-row {
+        break-inside: avoid;
+        border-bottom-color: var(--color-muted);
+    }
+    .record-row dt,
+    .confirmation-intro {
+        color: var(--color-ink);
+    }
+}</pre></section>
+<section><h2>tokens.css</h2><pre>:root {
+  color-scheme: light;
+  --space-3xs: 2px; --space-2xs: 4px; --space-xs: 8px; --space-sm: 12px; --space-md: 16px; --space-lg: 24px; --space-xl: 40px; --space-2xl: 64px; --space-3xl: 96px; --space-4xl: 144px;
+  --text-xs: 0.8125rem; --text-sm: 0.875rem; --text-md: 1rem; --text-lg: 1.25rem; --text-xl: 1.5625rem; --text-2xl: 1.953rem; --text-3xl: 2.441rem;
+  --text-display-s: clamp(2.25rem, 4vw + 0.5rem, 3.75rem); --text-display: clamp(2.75rem, 5vw + 1rem, 5.25rem);
+  --text-section: clamp(2rem, 2.5vw + 1rem, 3.5rem); --text-title: clamp(1.25rem, 0.75vw + 0.875rem, 1.625rem); --text-lead: clamp(1.125rem, 0.35vw + 1rem, 1.375rem);
+  --ease-out: cubic-bezier(0.16, 1, 0.3, 1); --ease-in: cubic-bezier(0.7, 0, 0.84, 0); --ease-in-out: cubic-bezier(0.65, 0, 0.35, 1);
+  --dur-micro: 120ms; --dur-short: 220ms; --dur-long: 420ms;
+  --color-error: oklch(52% 0.19 27); --color-success: oklch(50% 0.12 150);
+  --container: 1440px; --gutter: 64px; --gap-columns: 32px; --section-gap-s: 120px; --section-gap: 144px; --section-gap-l: 176px;
+  --z-base: 1; --z-raised: 10; --z-dropdown: 100; --z-sticky: 200; --z-sticky-nav: 300; --z-modal: 400; --z-toast: 500; --z-tooltip: 600;
+  --color-paper: oklch(74% 0.008 80); --color-paper-2: oklch(69% 0.009 80); --color-paper-3: oklch(64% 0.01 80);
+  --color-plate: oklch(82% 0.007 80); --color-plate-ink: oklch(95% 0.006 80);
+  --color-ink: oklch(18% 0.005 270); --color-ink-2: oklch(28% 0.006 80); --color-muted: oklch(31.5% 0.008 80);
+  --color-rule: oklch(64% 0.01 80);
+  --color-accent: oklch(66% 0.21 38); --color-accent-ink: oklch(18% 0.005 270); --color-focus: oklch(42% 0.15 38);
+  --color-accent-deep: oklch(48% 0.17 38);
+  --texture-opacity: 0.05;
+  --font-display: &quot;Oswald&quot;, ui-sans-serif, sans-serif; --font-body: &quot;Archivo&quot;, ui-sans-serif, sans-serif;
+  --font-outlier: &quot;Archivo Narrow&quot;, ui-sans-serif, sans-serif;
+  --radius-card: 0; --radius-pill: 0; --rule-hair: 1px; --rule-bar: 3px;
+  --shadow-card: 6px 6px 0 var(--color-ink);
+  --tracking-display: -0.005em; --display-weight: 700;
+}</pre></section>
+<section><h2>base.css</h2><pre>*, *::before, *::after { box-sizing: border-box; }
+html, body { overflow-x: clip; }
+html { scrollbar-color: var(--color-muted) var(--color-paper); scroll-padding-top: var(--space-3xl); }
+body { margin: 0; background: var(--color-paper); color: var(--color-ink); font-family: var(--font-body); font-size: var(--text-md); line-height: 1.55; -webkit-font-smoothing: antialiased; caret-color: var(--color-accent); }
+::selection { background: color-mix(in oklab, var(--color-accent) 35%, transparent); }
+:focus-visible { outline: 2px solid var(--color-focus); outline-offset: 2px; }
+a { color: inherit; text-decoration-thickness: 1px; text-underline-offset: 0.16em; }
+h1, h2, h3 { margin: 0; font-family: var(--font-display); font-weight: var(--display-weight, 700); font-synthesis: none; letter-spacing: var(--tracking-display); line-height: 1.05; overflow-wrap: break-word; min-width: 0; text-wrap: balance; }
+h1 { max-width: 20ch; font-size: var(--text-display); } h2 { max-width: 30ch; font-size: var(--text-section); } h3 { max-width: 40ch; font-size: var(--text-title); line-height: 1.2; }
+.lead { font-size: var(--text-lead); line-height: 1.45; max-width: 52ch; }
+p { margin: 0; text-wrap: pretty; }
+p:not([class]) { max-width: 65ch; }
+img, video { max-width: 100%; height: auto; display: block; }
+svg { display: block; }
+[hidden] { display: none !important; }
+button, input, select, textarea { font: inherit; }
+.container { width: 100%; max-width: var(--container); margin-inline: auto; padding-inline: var(--gutter); box-sizing: border-box; }
+.num, .figure, td.num { font-variant-numeric: tabular-nums; }
+.visually-hidden { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+[data-slot] { position: relative; overflow: hidden; background: linear-gradient(160deg, var(--color-paper-2, var(--color-paper)), var(--color-paper-3, var(--color-paper))); }
+[data-slot] &gt; img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; z-index: 1; }
+[data-slot]:has(&gt; img) &gt; :not(img):not([data-keep]) { display: none !important; }
+@media (max-width: 60rem) { :root { --gutter: 24px; --section-gap-s: 80px; --section-gap: 96px; --section-gap-l: 120px; } }
+@media (max-width: 40rem) { :root { --gutter: 16px; --section-gap-s: 56px; --section-gap: 72px; --section-gap-l: 96px; --gap-columns: 16px; } }
+@media (prefers-reduced-motion: reduce) { *:not(.keep-motion), *:not(.keep-motion)::before, *:not(.keep-motion)::after { animation-duration: 0.01ms !important; animation-iteration-count: 1 !important; transition-duration: 0.01ms !important; scroll-behavior: auto !important; } }
+/* photographs: natural sat=-100 con=35 exp=8 */
+[data-slot] &gt; img { filter: saturate(0) contrast(1.35) brightness(1.08); }</pre></section>
+<section><h2>Dockerfile</h2><pre>FROM php:8.3-apache
+WORKDIR /var/www/html
+COPY index.php styles.css app.js tokens.css base.css ./
+RUN sed -i &#x27;s/^Listen 80$/Listen 10000/&#x27; /etc/apache2/ports.conf \
+    &amp;&amp; sed -i &#x27;s/&lt;VirtualHost \*:80&gt;/&lt;VirtualHost *:10000&gt;/&#x27; /etc/apache2/sites-available/000-default.conf
+EXPOSE 10000</pre></section>
+<section><h2>render.yaml</h2><pre>services:
+  - type: web
+    name: student-application-form
+    runtime: docker
+    dockerfilePath: ./Dockerfile
+    healthCheckPath: /</pre></section>
+</body>
+</html>

@@ -1,0 +1,513 @@
+/* Hallmark · shape: form-led application · genre: editorial · theme: Formwork (deal 2/3, cast) · job: sign up · draw: ea9c38 (Bento Grid declined; application flow needs a form and record)
+ * hero: restrained split · nav: wordmark with application context · footer: quiet two-part close · imagery: none · signature: submitted details become a print-ready application record · formwork: cast */
+/* Hallmark · pre-emit critique: P4 H4 E4 S3 R4 V3 · weakest: S, no real institution or admissions rules supplied; kept choices generic and disclosed preview-only behavior */
+@import url("./tokens.css");
+@import url("./base.css");
+
+:root {
+    --color-action-hover: oklch(72% 0.18 38);
+    --color-error-ink: oklch(40% 0.17 27);
+    --space-form: 28px;
+}
+
+.site-header {
+    border-bottom: 1px solid var(--color-ink);
+    background: var(--color-paper);
+}
+
+.header-inner,
+.footer-inner {
+    min-height: 76px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--space-lg);
+}
+
+.wordmark {
+    font-family: var(--font-display);
+    font-size: var(--text-title);
+    font-weight: 600;
+    white-space: nowrap;
+    text-decoration: none;
+}
+
+.header-note,
+.footer-inner,
+.hero-aside,
+.field-hint,
+.optional,
+.section-label {
+    color: var(--color-ink-2);
+}
+
+.header-note,
+.footer-inner {
+    font-size: var(--text-sm);
+}
+
+.hero {
+    min-height: 560px;
+    display: grid;
+    grid-template-columns: minmax(0, 1.4fr) minmax(220px, 0.6fr);
+    align-items: center;
+    gap: var(--space-2xl);
+    padding-block: 88px;
+}
+
+.hero-copy {
+    max-width: 760px;
+}
+
+.hero-kicker,
+.section-label {
+    margin-bottom: var(--space-md);
+    font-size: var(--text-sm);
+}
+
+.hero h1 {
+    max-width: 10ch;
+    margin-bottom: var(--space-lg);
+    text-transform: uppercase;
+}
+
+.hero .lead {
+    max-width: 47ch;
+    margin-bottom: var(--space-xl);
+    color: var(--color-ink-2);
+}
+
+.hero-aside {
+    max-width: 290px;
+    align-self: end;
+    padding-bottom: var(--space-sm);
+    font-size: var(--text-sm);
+}
+
+.aside-rule {
+    display: block;
+    width: 52px;
+    height: var(--rule-bar);
+    margin-bottom: var(--space-md);
+    background: var(--color-accent);
+}
+
+.aside-title {
+    margin-bottom: var(--space-xs);
+    color: var(--color-ink);
+    font-family: var(--font-display);
+    font-size: var(--text-xl);
+    font-weight: 600;
+    line-height: 1.2;
+}
+
+.button {
+    display: inline-flex;
+    min-height: 52px;
+    align-items: center;
+    justify-content: center;
+    padding: 0 var(--space-lg);
+    border: 2px solid var(--color-ink);
+    border-radius: var(--radius-pill);
+    box-shadow: 4px 4px 0 var(--color-ink);
+    color: var(--color-ink);
+    font-family: var(--font-display);
+    font-size: var(--text-md);
+    font-weight: 700;
+    text-align: center;
+    text-decoration: none;
+    text-transform: uppercase;
+    cursor: pointer;
+    transition: background-color var(--dur-short) var(--ease-out), box-shadow var(--dur-short) var(--ease-out), transform var(--dur-short) var(--ease-out);
+}
+
+.button-primary {
+    background: var(--color-accent);
+    color: var(--color-accent-ink);
+}
+
+.button:hover {
+    transform: translate(-2px, -2px);
+    box-shadow: 6px 6px 0 var(--color-ink);
+}
+
+.button-primary:hover {
+    background: var(--color-action-hover);
+}
+
+.button:active {
+    transform: translate(2px, 2px);
+    box-shadow: 2px 2px 0 var(--color-ink);
+}
+
+.button:disabled {
+    background: var(--color-paper-3);
+    box-shadow: none;
+    cursor: not-allowed;
+    opacity: 0.68;
+    transform: none;
+}
+
+.text-link:hover {
+    color: var(--color-accent-deep);
+    text-decoration-thickness: 2px;
+}
+
+.text-link:active {
+    color: var(--color-ink);
+}
+
+.button:focus-visible,
+.text-link:focus-visible,
+.wordmark:focus-visible {
+    outline: 3px solid var(--color-focus);
+    outline-offset: 4px;
+}
+
+.application-section {
+    padding-block: 80px 104px;
+    background: var(--color-paper-2);
+    border-top: 1px solid var(--color-ink);
+}
+
+.application-layout {
+    max-width: 1040px;
+}
+
+.section-intro {
+    max-width: 710px;
+    margin-bottom: var(--space-xl);
+}
+
+.section-label {
+    margin-bottom: var(--space-sm);
+}
+
+.section-intro h2,
+.confirmation h2 {
+    margin-bottom: var(--space-md);
+    text-transform: uppercase;
+}
+
+.section-intro > p:last-child,
+.confirmation-intro {
+    color: var(--color-ink-2);
+}
+
+.application-form {
+    padding: var(--space-xl);
+    border: 1px solid var(--color-ink);
+    background: var(--color-plate-ink);
+    box-shadow: 7px 7px 0 var(--color-ink);
+}
+
+.form-group {
+    min-width: 0;
+    margin: 0;
+    padding: 0 0 var(--space-xl);
+    border: 0;
+}
+
+.form-group + .form-group {
+    padding-top: var(--space-lg);
+    border-top: 1px solid var(--color-rule);
+}
+
+.form-group legend {
+    width: 100%;
+    margin-bottom: var(--space-lg);
+    padding: 0;
+    font-family: var(--font-display);
+    font-size: var(--text-xl);
+    font-weight: 600;
+}
+
+.field-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: var(--space-form) var(--space-lg);
+}
+
+.field {
+    min-width: 0;
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-xs);
+}
+
+.field-wide {
+    grid-column: 1 / -1;
+}
+
+.field label,
+.privacy-check label {
+    font-size: var(--text-md);
+    font-weight: 600;
+}
+
+.optional {
+    font-size: var(--text-sm);
+    font-weight: 400;
+}
+
+.field input,
+.field select,
+.field textarea {
+    width: 100%;
+    min-height: 52px;
+    padding: var(--space-sm) var(--space-md);
+    border: 1px solid var(--color-muted);
+    border-radius: 0;
+    background: var(--color-plate-ink);
+    color: var(--color-ink);
+}
+
+.field textarea {
+    min-height: 142px;
+    resize: vertical;
+}
+
+.field input:hover,
+.field select:hover,
+.field textarea:hover {
+    border-color: var(--color-ink);
+}
+
+.field input:focus-visible,
+.field select:focus-visible,
+.field textarea:focus-visible,
+.privacy-check input:focus-visible {
+    outline: 3px solid var(--color-focus);
+    outline-offset: 2px;
+}
+
+.field [aria-invalid="true"],
+.privacy-check input[aria-invalid="true"] {
+    border-color: var(--color-error-ink);
+}
+
+.field-hint,
+.field-error {
+    font-size: var(--text-sm);
+}
+
+.field-error {
+    min-height: 0;
+    color: var(--color-error-ink);
+}
+
+.field-error:empty {
+    display: none;
+}
+
+.textarea-meta {
+    display: flex;
+    justify-content: space-between;
+    gap: var(--space-md);
+}
+
+.privacy-check {
+    display: flex;
+    align-items: flex-start;
+    gap: var(--space-sm);
+}
+
+.privacy-check input {
+    width: 20px;
+    height: 20px;
+    flex: 0 0 auto;
+    margin: var(--space-2xs) 0 0;
+    accent-color: var(--color-accent-deep);
+}
+
+.privacy-check label {
+    max-width: 68ch;
+    font-weight: 400;
+}
+
+.privacy-error {
+    display: block;
+    margin: var(--space-xs) 0 0 var(--space-lg);
+}
+
+.form-footer {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--space-lg);
+    margin-top: var(--space-xl);
+    padding-top: var(--space-lg);
+    border-top: 1px solid var(--color-rule);
+}
+
+.form-footer p {
+    max-width: 50ch;
+    color: var(--color-ink-2);
+    font-size: var(--text-sm);
+}
+
+.error-summary {
+    margin-bottom: var(--space-lg);
+    padding: var(--space-md) var(--space-lg);
+    border-left: var(--rule-bar) solid var(--color-error-ink);
+    background: var(--color-plate-ink);
+}
+
+.error-summary p {
+    margin-top: var(--space-2xs);
+}
+
+.confirmation {
+    max-width: 960px;
+    padding-block: 80px 104px;
+}
+
+.confirmation-heading {
+    max-width: 700px;
+    margin-bottom: var(--space-xl);
+}
+
+.application-record {
+    margin: 0;
+    border-top: var(--rule-bar) solid var(--color-ink);
+}
+
+.record-row {
+    display: grid;
+    grid-template-columns: minmax(170px, 0.35fr) minmax(0, 1fr);
+    gap: var(--space-lg);
+    padding: var(--space-md) var(--space-sm);
+    border-bottom: 1px solid var(--color-rule);
+}
+
+.record-row dt {
+    color: var(--color-ink-2);
+}
+
+.record-row dd {
+    margin: 0;
+    overflow-wrap: anywhere;
+    white-space: pre-wrap;
+}
+
+.record-row-statement dd {
+    max-width: 70ch;
+    line-height: 1.7;
+}
+
+.confirmation-actions {
+    display: flex;
+    align-items: center;
+    gap: var(--space-xl);
+    margin-top: var(--space-xl);
+}
+
+.text-link {
+    text-underline-offset: 4px;
+    text-decoration-thickness: 1px;
+}
+
+.field input:disabled,
+.field select:disabled,
+.field textarea:disabled {
+    background: var(--color-paper-2);
+    cursor: not-allowed;
+}
+
+.site-footer {
+    border-top: 1px solid var(--color-ink);
+}
+
+.footer-inner {
+    min-height: 84px;
+}
+
+@media (max-width: 760px) {
+    .hero {
+        min-height: auto;
+        grid-template-columns: minmax(0, 1fr);
+        gap: var(--space-2xl);
+        padding-block: 76px;
+    }
+
+    .hero-aside {
+        max-width: 430px;
+    }
+}
+
+@media (max-width: 560px) {
+    .header-inner,
+    .footer-inner {
+        min-height: 68px;
+    }
+
+    .header-note,
+    .footer-inner span:last-child {
+        text-align: right;
+    }
+
+    .hero {
+        padding-block: var(--space-2xl);
+    }
+
+    .application-form {
+        padding: var(--space-lg);
+    }
+
+    .field-grid {
+        grid-template-columns: minmax(0, 1fr);
+    }
+
+    .field-wide {
+        grid-column: auto;
+    }
+
+    .form-footer,
+    .confirmation-actions {
+        align-items: stretch;
+        flex-direction: column;
+    }
+
+    .confirmation-actions {
+        gap: var(--space-lg);
+    }
+
+    .record-row {
+        grid-template-columns: minmax(0, 1fr);
+        gap: var(--space-2xs);
+    }
+}
+
+@media print {
+    html,
+    body {
+        background: transparent;
+        color: var(--color-ink);
+    }
+
+    .site-header,
+    .hero,
+    .site-footer,
+    .confirmation-actions {
+        display: none;
+    }
+
+    .confirmation {
+        max-width: none;
+        padding: 0;
+    }
+
+    .application-record {
+        border-top-color: var(--color-ink);
+    }
+
+    .record-row {
+        break-inside: avoid;
+        border-bottom-color: var(--color-muted);
+    }
+
+    .record-row dt,
+    .confirmation-intro {
+        color: var(--color-ink);
+    }
+}
