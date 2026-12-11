@@ -31,7 +31,8 @@ The included `Dockerfile` and `render.yaml` configure a PHP/Apache web service.
 
 1. Push this project to a GitHub repository.
 2. In Render, choose **New** → **Blueprint** and connect that repository.
-3. Review the `student-application-form` web service and deploy it.
+3. Review the `student-application-form` web service. The Blueprint selects Render's free compute plan; deploy it.
 4. Open the public URL Render provides.
 
+Free Render services spin down after 15 minutes without traffic, so the first visit after inactivity can take about a minute to load.
 No live URL is available yet: publishing requires connecting this repository to a Render account.

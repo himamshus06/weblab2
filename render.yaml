@@ -3,4 +3,5 @@ services:
     name: student-application-form
     runtime: docker
     dockerfilePath: ./Dockerfile
+    plan: free
     healthCheckPath: /
